@@ -19,7 +19,7 @@ test('door bypass rises beside jambs and crosses only inside roof framing, clear
 });
 test('ring rejoins the right/rear wall at socket height through the bathroom',()=>{
  const s=defaultSettings(),right=wiringWall(s,'right'),rear=wiringWall(s,'rear');
- const r=right.runs.find(r=>r.id==='R: front CU / S8 / F-R / S7 / rear');
+ const r=right.runs.find(r=>r.id==='R: front CU / F-R / S7 / rear');
  const b=rear.runs.find(r=>r.id==='R: left / S5 / S6');
  assert.deepEqual(r.points.at(-1),[0,400]);assert.deepEqual(b.points.at(-1),[rear.w,400]);
  for(const run of [r,b])assert.ok(run.points.every(p=>p[1]===400));
@@ -63,14 +63,14 @@ test('front-wall RJ45 outlets sit inboard of the new corner doubles',()=>{
  const net=front.points.find(p=>p.id==='NET');assert.equal(net.x,cu.x);assert.equal(net.z,1700);assert.ok(!right.points.some(p=>p.id==='NET'));
  const point=id=>front.points.find(p=>p.id===id);
  assert.ok([left,right].every(w=>!w.points.some(p=>/^N[23]$/.test(p.id))));
- assert.equal(point('N2').x-point('S9').x,605);
- assert.equal(point('S10').x-point('N3').x,605);
+ assert.equal(point('N2').x-point('S9').x,203);
+ assert.equal(point('S10').x-point('N3').x,203);
  for(const id of ['N2','N3','S9','S10'])assert.equal(point(id).z,400);
- assert.equal(point('S9').x-s.studDepth-12.5,220);
- assert.equal(front.w-point('S10').x-s.studDepth-12.5,220);
- assert.equal(front.w-door.x-door.width+8-point('S1').x,220);
- assert.equal(point('S2').x-(front.w-door.x-8),220);
- assert.equal(['front','rear','left','right'].flatMap(id=>wiringWall(s,id).points).filter(p=>/^S\d+$/.test(p.id)).length,10);
+ assert.equal(point('S9').x-s.studDepth-12.5,255.5);
+ assert.equal(front.w-point('S10').x-s.studDepth-12.5,255.5);
+ assert.equal(front.w-door.x-door.width+8-point('S1').x,268);
+ assert.equal(point('S2').x-(front.w-door.x-8),268);
+ assert.equal(['front','rear','left','right'].flatMap(id=>wiringWall(s,id).points).filter(p=>/^S\d+$/.test(p.id)).length,7);
  const near=front.runs.find(r=>r.id.startsWith('N2:'));
  assert.deepEqual(near.points.at(-1),[point('N2').x,400]);
  const far=front.ports.find(p=>p.id==='N3B');
@@ -225,8 +225,8 @@ test('bathroom permanent lighting feed follows socket zones and enters the suppo
  // The continuous lighting cable passes through the socket/FCU backbox envelopes, without joining the ring.
  const s9=front.points.find(p=>p.id==='S9'),verticalX=f.points.find((p,i)=>i&&p[0]===f.points[i-1][0]&&p[1]===425)[0];assert.ok(Math.abs(verticalX-s9.x)<73);assert.ok(Math.abs(425-s9.z)<41.5);
  const {bathroomModel}=await v.ssrLoadModule('/app/bathroom.ts'),bath=bathroomModel(s);
- assert.equal(right.points.find(p=>p.id==='S7').x-(bath.frontOuter-bath.dy+bath.lining),400);
- for(const id of ['S8','F-R','S7']){const p=right.points.find(p=>p.id===id);assert.ok(p.x>b.partitionY&&p.x<right.w);assert.ok(Math.abs(425-p.z)<41.5);}
+ assert.equal(right.points.find(p=>p.id==='S7').x-(bath.frontOuter-bath.dy+bath.lining),290);
+ for(const id of ['F-R','S7']){const p=right.points.find(p=>p.id===id);assert.ok(p.x>b.partitionY&&p.x<right.w);assert.ok(Math.abs(425-p.z)<41.5);}
  assert.deepEqual(b.feed.points[0],[s.internalLength,b.partitionY]);assert.deepEqual(b.feed.points.at(-1),b.pull.point);
 });
 
