@@ -133,13 +133,13 @@ export function drawWiringCeiling(s:Settings,p:number,t:number,c=canvas()){
 }
 export function drawWiringBathroom(s:Settings,p:number,t:number,c=canvas()){
  const b=bathroomModel(s),bw=bathroomWiring(s);c.text('Wiring - bathroom partitions and separate dropped ceiling',12,12,14,true);
- c.text('Cloakroom only: WC and basin. Provisional ceiling underside +2100 FFL; confirm door-head and ceiling supports before construction.',12,22,7.5);
+ c.text('Partitions continue to roof U/S; flat ceiling retained at +2100 FFL, storage above. Cupboard door layout undecided.',12,22,7.5);
  cableNotes(c,new Set(['light']),27);
- const sc=.039,base=145,x=25,X=(v:number)=>x+v*sc,Z=(v:number)=>base-v*sc;
+ const sc=.036,base=145,x=25,X=(v:number)=>x+v*sc,Z=(v:number)=>base-v*sc;
  // Long partition: opening is positioned from the real bathroom model.
  const width=b.sideLength+b.partition,doorStart=b.doorStart-b.rearStud,doorEnd=b.doorEnd-b.rearStud;
- c.text('LONG PARTITION / PULL-CORD PROJECTION',x,43,8,true);
- c.rect(X(0),Z(2220),width*sc,2220*sc,undefined,undefined,.2);
+ c.text('SHORT PARTITION / PULL-CORD PROJECTION',x,43,8,true);
+ c.polygon([[X(0),Z(0)],[X(width),Z(0)],[X(width),Z(b.roofUnderside(b.frontOuter)-b.ffl)],[X(0),Z(b.sideRoofRear-b.ffl)]],undefined,undefined,.2);
  for(const a of [0,width-47])c.rect(X(a),Z(2220),47*sc,2220*sc,undefined,undefined,.12);
  c.rect(X(doorStart),Z(b.roughHead-b.ffl),(doorEnd-doorStart)*sc,(b.roughHead-b.ffl)*sc,undefined,undefined,.25);
  const pullX=X(width-180),pullY=Z(WIRING.bathCeiling);
@@ -147,8 +147,8 @@ export function drawWiringBathroom(s:Settings,p:number,t:number,c=canvas()){
  c.text('DOOR',X((doorStart+doorEnd)/2),Z(1000),7,true,'center');
  text(c,'SW-B is a ceiling-mounted pull-cord switch INSIDE the bathroom, close to the entrance and clear of the door swing. The elevation projects its position; the fine dotted line is the mechanical cord, not a cable. No switch wiring drops into the partition.',12,155,90,7);
  // Short partition and drop-ceiling section, with unobstructed solid wall for a fall-back switch location.
- const xx=125,ww=b.frontLength*sc;c.text('SHORT PARTITION / SECTION',xx,43,7.5,true);
- c.rect(xx,Z(2220),ww,2220*sc,undefined,undefined,.2);for(let a=0;a<b.frontLength;a+=400)c.rect(xx+a*sc,Z(2220),47*sc,2220*sc,undefined,undefined,.1);
+ const xx=125,ww=b.frontLength*sc;c.text('LONG PARTITION / SECTION',xx,43,7.5,true);
+ c.rect(xx,Z(b.frontRoofTop-b.ffl),ww,(b.frontRoofTop-b.ffl)*sc,undefined,undefined,.2);for(let a=0;a<b.frontLength;a+=400)c.rect(xx+a*sc,Z(2220),47*sc,2220*sc,undefined,undefined,.1);
  c.line(xx,Z(2100),xx+ww,Z(2100),undefined,.65);
  const px=xx+220*sc;
  wire(c,bw.rise.map(([a,z])=>[xx+a*sc,Z(z)]),'light');c.text(`BL +${bw.low}`,xx+ww+2,Z(bw.low)+1,6,true);
@@ -158,7 +158,7 @@ export function drawWiringBathroom(s:Settings,p:number,t:number,c=canvas()){
  wire(c,[[sectionLights[0].x,Z(2100)],[sectionLights[0].x,Z(2160)],[sectionLights[1].x,Z(2160)],[sectionLights[1].x,Z(2100)]],'light');
  box(c,'SW-B',px,Z(2100),'pull');sectionLights.forEach(a=>box(c,a.id,a.x,Z(2100),'light'));
  c.line(px,Z(2100)+2.5,px,Z(1400),undefined,.18,[.5,.7]);c.rect(px-.6,Z(1400),1.2,1.8,undefined,undefined,.15);
- text(c,'Flat MR-plasterboard ceiling. B-F is a double-pole switched FCU with a 3A fuse BEFORE both LED lights and fan. OFF disconnects B1/B2 and BF, including its trigger. Keep accessible through a hatch. Ceiling supports remain to be set.',115,155,90,7);
+ text(c,'Flat MR-plasterboard ceiling, storage above; enclosure continues to the roof. B-F is a double-pole switched FCU with a 3A fuse BEFORE both LED lights and fan. OFF disconnects B1/B2 and BF, including its trigger. Keep accessible through a hatch. Ceiling supports remain to be set.',115,155,90,7);
  text(c,'LED centres: 375 / 1125mm along the 1500mm finished length; 400mm across the 800mm width. 750mm apart.',115,180,90,6.7);
  const cs=.04,cx=214,cy=49,CX=(v:number)=>cx+(v-bw.bx)*cs,CY=(v:number)=>cy+v*cs;
  c.text('BATHROOM / CEILING PLAN',214,43,7.5,true);

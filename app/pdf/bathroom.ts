@@ -60,8 +60,16 @@ export function drawBathroomDoor(s:Settings,page:number,total:number,c:C=canvas(
  const bottom=b.ffl+10,lt=bottom+1981,hb=lt+3,ht=hb+b.doorLining;
  c.text('Bathroom door - short partition elevation and top-down plan',12,11,14,true);
  c.text('All mm | elevation viewed from main room | vertical datum: slab | plan: rear at RIGHT, front at LEFT',12,18,7.3);
- const k=.059,x=66,base=180,X=(v:number)=>x+v*k,Z=(v:number)=>base-v*k;
- c.text('SHORT PARTITION ELEVATION',12,27,8,true);
+ const k=.049,x=66,base=180,X=(v:number)=>x+v*k,Z=(v:number)=>base-v*k;
+ c.text('SHORT PARTITION ELEVATION',12,38,8,true);
+ // Roof-height short partition: sloping infill above the retained lower head rail.
+ const roofAt=(u:number)=>b.roofUnderside(b.rearStud+u);
+ const capStart=Math.max(0,(b.top+47-b.sideRoofRear)/Math.tan(s.roofPitch*Math.PI/180));
+ c.polygon([[X(0),Z(b.sideRoofRear)],[X(full),Z(roofAt(full))],[X(full),Z(roofAt(full)-47)],[X(Math.min(full,capStart)),Z(b.top)]],'timber',black,.25);
+ b.sideUpperStuds.forEach(p=>c.polygon([[X(p.x),Z(b.top)],[X(p.x+p.w),Z(b.top)],[X(p.x+p.w),Z(b.top+p.cut)],[X(p.x),Z(b.top+p.shortCut)]],'timber',black,.25));
+ c.line(X(0),Z(b.ceilingUnderside),X(full),Z(b.ceilingUnderside),black,.22,[2,1]);
+ c.text('Flat ceiling +2100 FFL; storage above',12,25,6.3);
+ c.text('Roof infill follows 25 deg slope; cupboard doors not set',12,30,6.3);
  c.rect(X(-95),Z(b.top),95*k,b.top*k,'floor',black,.18);
  c.rect(X(0),Z(b.top),825*k,47*k,'timber',black,.25);
  c.rect(X(e),Z(b.top),75*k,47*k,'timber',black,.25);
@@ -83,8 +91,8 @@ export function drawBathroomDoor(s:Settings,page:number,total:number,c:C=canvas(
  c.textVertical('REAR WALL',X(-50),118,6,true);
  c.textVertical('END STUD / ROTATED BACKING',X(862.5),118,6,true);
  // Height dimensions alternate sides; every former callout is a dimension to slab.
- vTechnical(c,Z(b.top),Z(0),X(0),22,fmt(b.top),6,'left');
- vTechnical(c,Z(b.plateBottom),Z(0),X(0),31,fmt(b.plateBottom),6,'left');
+ vTechnical(c,Z(roofAt(full)),Z(0),X(full),22,`${fmt(roofAt(full))} roof U/S at front face`,6,'left');
+ vTechnical(c,Z(b.top),Z(0),X(0),31,`${fmt(b.top)} retained rail`,6,'left');
  vTechnical(c,Z(ht),Z(0),X(ls),40,fmt(ht),6,'left');
  vTechnical(c,Z(lt),Z(0),X(leaf),49,fmt(lt),6,'left');
  vTechnical(c,Z(b.roughHead+47),Z(0),X(e),134,fmt(b.roughHead+47),6);
@@ -134,10 +142,16 @@ export function drawBathroomDoor(s:Settings,page:number,total:number,c:C=canvas(
  footer(c,page,total,'bathroom door');return c.stream();
 }
 export function drawBathroom(s:Settings,page:number,total:number,c:C=canvas()){
- const b=bathroomModel(s),k=.065,x=87,base=181,X=(v:number)=>x+v*k,Z=(v:number)=>base-v*k;
+ const b=bathroomModel(s),k=.050,x=87,base=181,X=(v:number)=>x+v*k,Z=(v:number)=>base-v*k;
  c.text('Bathroom - front divider elevation',12,11,14,true);
  c.text('Viewed from main room | 47 x 75 timber; slab-fixed sole | dimensions in mm | horizontal datum: door-end frame edge',12,18,7.4);
  const studs=[{x:0,w:47},{x:47,w:75},{x:400,w:47},{x:800,w:47},{x:1200,w:47},{x:b.frontLength-47,w:47}];
+ c.rect(X(0),Z(b.frontRoofTop),b.frontLength*k,47*k,'timber',black,.3);
+ b.upperStuds.forEach(p=>c.rect(X(p.x),Z(b.frontRoofTop-47),p.w*k,p.cut*k,p.x===47?'corner':'timber',black,.25));
+ b.enclosureTies.forEach(p=>{c.rect(X(p.x),Z(p.bottom+p.depth),p.w*k,p.depth*k,'tie',black,.35);c.text('TIE',X(p.x+p.w/2),Z(p.bottom+p.depth/2)+.7,5.2,true,'center');});
+ c.line(X(0),Z(b.ceilingUnderside),X(b.frontLength),Z(b.ceilingUnderside),black,.22,[2,1]);
+ c.text('Roof-height enclosure; cupboard door layout undecided',12,26,7);
+ c.text('Flat ceiling +2100 FFL; storage above; deck/support sizing separate',12,31,6.5);
  c.rect(X(0),Z(b.top),b.frontLength*k,47*k,'timber',black,.3);
  c.rect(X(0),Z(47),b.frontLength*k,47*k,'timber',black,.3);
  studs.forEach(p=>c.rect(X(p.x),Z(b.plateBottom),p.w*k,b.studCut*k,p.x===47?'corner':'timber',black,.3));
@@ -148,24 +162,34 @@ export function drawBathroom(s:Settings,page:number,total:number,c:C=canvas()){
  c.line(12,Z(b.ffl),270,Z(b.ffl),black,.2,[2,1]);
  c.text('FFL',12,Z(b.ffl)-2,6.5,true);c.text('SLAB 0',12,185,6.5,true);
  // Width and stud locations: chain plus baseline dimensions.
- hTechnical(c,X(0),X(b.frontLength),Z(b.top),22,`${fmt(b.frontLength)} overall`,7);
+ hTechnical(c,X(0),X(b.frontLength),Z(b.frontRoofTop),22,`${fmt(b.frontLength)} overall`,7);
  const edges=[0,47,122,400,447,800,847,1200,1247,1553,1600];
- for(let i=0;i<edges.length-1;i++)hTechnical(c,X(edges[i]),X(edges[i+1]),Z(b.top),33,fmt(edges[i+1]-edges[i]),5.7);
+ for(let i=0;i<edges.length-1;i++)hTechnical(c,X(edges[i]),X(edges[i+1]),Z(b.frontRoofTop),38,fmt(edges[i+1]-edges[i]),5.7);
  for(const [u,y] of [[400,190],[800,196],[1200,202]])hTechnical(c,X(0),X(u),181,y,`${u} stud left edge`,6.3);
  hTechnical(c,X(1200),X(1553),181,190,'353 to end stud',6.3);
- vTechnical(c,Z(b.top),Z(0),X(0),26,`${fmt(b.top)} overall`,6.7,'left');
+ vTechnical(c,Z(b.frontRoofTop),Z(0),X(0),26,`${fmt(b.frontRoofTop)} roof U/S`,6.7,'left');
  vTechnical(c,Z(b.plateBottom),Z(47),X(0),39,`${fmt(b.studCut)} stud cut`,6.5,'left');
  vTechnical(c,Z(nt),Z(b.ffl),X(0),52,'1100 FFL to noggin top',6.3,'left');
  vTechnical(c,Z(nb),Z(47),X(0),65,`${fmt(nb-47)} lower clear`,6.3,'left');
  vTechnical(c,Z(b.plateBottom),Z(nt),X(1600),210,`${fmt(b.plateBottom-nt)} upper clear`,6.3);
  vTechnical(c,Z(nt),Z(nb),X(1600),223,'47 noggin',6);
  vTechnical(c,Z(47),Z(0),X(1600),223,'47 sole',6);
- vTechnical(c,Z(b.top),Z(b.plateBottom),X(1600),223,'47 top',6);
+ vTechnical(c,Z(b.frontRoofTop),Z(b.top),X(1600),223,`${fmt(b.frontRoofTop-b.top)} upper infill`,6);
  vTechnical(c,Z(b.ffl),Z(0),X(1600),239,`${fmt(b.ffl)} FFL`,6.3);
  hTechnical(c,X(0),X(47),Z(47),Z(47)-6,'47',5.8);
  hTechnical(c,X(47),X(122),Z(47),Z(47)-12,'75 rotated',5.8);
- c.textVertical('DOOR-END CORNER',X(23.5),90,6,true);
- c.textVertical('ROTATED BACKING STUD',X(84.5),90,6,true);
+ c.textVertical('DOOR-END CORNER',X(13),90,5.2,true);
+ c.textVertical('ROTATED BACKING STUD',X(94),90,5.2,true);
+ c.text('ROOF INFILL / 47 x 75 STOCK',231,45,6.5,true);
+ c.text(`6 long-wall studs: ${fmt(b.upperStuds[0].cut)}`,231,51,6.1);
+ c.text(`(${fmt(b.upperStuds[0].shortCut)} short side)`,231,56,6.1);
+ c.text(`Long head: ${fmt(b.frontLength)}`,231,62,6.1);
+ b.sideUpperStuds.forEach((p,i)=>c.text(`${p.x===b.sideLength?'Shared corner':'Short stud'}: ${fmt(p.cut)} (${fmt(p.shortCut)})`,231,68+i*6,6.1));
+ c.text(`Sloping head: ${fmt((b.sideLength+75)/Math.cos(s.roofPitch*Math.PI/180))}`,231,84,6.1);
+ c.text(`Upper timber: ${fmt(b.enclosureTimberMetres)} m net`,231,90,6.1);
+ c.text('Head follows roof across depth.',231,96,5.9);
+ c.text('Measure finished stock / roof.',231,102,5.9);
+ c.text('Door framing not allocated.',231,108,5.9);
  footer(c,page,total,'front divider elevation');return c.stream();
 }
 
