@@ -21,6 +21,7 @@ export function leftGableFeature(s:Settings){
  return {id:'G1',x:cfg.width/2,z:Math.round(base+(cfg.ridgeBottom-cfg.wallHeight)/3)};
 }
 export const MAIN_DOWNLIGHT = {model:'Bright Source 231578',power:8,lumens:960,beam:60,tilt:25,cutout:76} as const;
+export const BATHROOM_DOWNLIGHT = {power:4,lumens:480} as const;
 export const MAIN_LIGHT_GROUPS=['main room','feature','external'] as const;
 export function networkSwitch(s:Settings){return {x:consumerUnit(s).x,z:WIRING.network};}
 export type Point={id:string,x:number,z:number,kind:string};

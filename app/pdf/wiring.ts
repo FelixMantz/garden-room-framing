@@ -2,7 +2,7 @@ import { buildModel, type Settings, type WallId } from '../framing';
 import { rafterDimensions } from '../rafter-dimensions';
 import { bathroomModel } from '../bathroom';
 import { roofModel } from '../roof';
-import { wiringWall, ceilingLighting, bathroomWiring, rafterDrillingAssessment, WIRING, BATHROOM_FAN, MAIN_DOWNLIGHT, type Run } from '../wiring';
+import { wiringWall, ceilingLighting, bathroomWiring, rafterDrillingAssessment, WIRING, BATHROOM_FAN, MAIN_DOWNLIGHT, BATHROOM_DOWNLIGHT, type Run } from '../wiring';
 import { canvas, wrapText } from './layout';
 type C=ReturnType<typeof canvas>;
 const footer=(c:C,p:number,t:number)=>c.text(`Garden room framing set | wiring proposal | page ${p} of ${t}`,148.5,205,6.4,false,'center');
@@ -136,7 +136,8 @@ export function drawWiringCeiling(s:Settings,p:number,t:number,c=canvas()){
 }
 export function drawWiringBathroom(s:Settings,p:number,t:number,c=canvas()){
  const b=bathroomModel(s),bw=bathroomWiring(s);c.text('Wiring - bathroom partitions and separate dropped ceiling',12,12,14,true);
- c.text('Partitions continue to roof U/S; flat ceiling retained at +2100 FFL, storage above. Cupboard door layout undecided.',12,22,7.5);
+ c.text('Partitions continue to roof U/S; flat ceiling retained at +2100 FFL, storage above. Cupboard door layout undecided.',12,19.5,7.5);
+ c.text(`B1/B2: white ${MAIN_DOWNLIGHT.model}, ${BATHROOM_DOWNLIGHT.power}W each, ${MAIN_DOWNLIGHT.cutout}mm cut-outs. Aim down, with supplied bezels for IP65.`,12,24,6.7);
  cableNotes(c,new Set(['light']),27);
  const sc=.036,base=145,x=25,X=(v:number)=>x+v*sc,Z=(v:number)=>base-v*sc;
  // Long partition: opening is positioned from the real bathroom model.
