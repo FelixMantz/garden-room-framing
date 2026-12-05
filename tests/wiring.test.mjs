@@ -25,14 +25,27 @@ test('ring rejoins the right/rear wall at socket height through the bathroom',()
  for(const run of [r,b])assert.ok(run.points.every(p=>p[1]===400));
  assert.equal(right.points.filter(p=>p.kind==='cu').length,0);
 });
-test('construction output has six wiring pages with local keys, eight main lights and separate bathroom LEDs',()=>{
+test('construction output has six wiring pages with local keys, seven main lights and separate bathroom LEDs',()=>{
  const pdf=new TextDecoder().decode(generateFramingPdf(defaultSettings(),'construction'));
  assert.equal((pdf.match(/\/Type \/Page\b/g)||[]).length,28);
- for(let i=1;i<=8;i++)assert.ok(pdf.includes(`(M${i})`));
+ for(const id of ['M1','M2','M3','M4','M5','M6','M8'])assert.ok(pdf.includes(`(${id})`));
+ assert.ok(!pdf.includes('(M7)'));
+ assert.match(pdf,/Bright Source 231578/);
  assert.ok(pdf.includes('(B1)'));assert.ok(pdf.includes('(B2)'));assert.ok(pdf.includes('(SW-B)'));
  assert.match(pdf,/KEY/);assert.match(pdf,/separate control/);
  assert.doesNotMatch(pdf,/network home runs \(reference\)|cable register and structural crossings/);
  assert.doesNotMatch(pdf,/NaN|Infinity/);
+});
+
+test('main lights are halfway up the two vault slopes and the loop ends at M5',async()=>{
+ const {ceilingLighting}=await v.ssrLoadModule('/app/wiring.ts'),s=defaultSettings();
+ const lighting=ceilingLighting(s);
+ assert.equal(lighting.main.length,7);
+ assert.equal(lighting.eavesOffset,746.25);
+ for(const {id,point:[,y]} of lighting.main){
+  assert.equal(y,Number(id.slice(1))%2===1 ? 758.75 : s.internalDepth-758.75,id);
+ }
+ assert.deepEqual(lighting.runs.filter(r=>r.group==='main').map(r=>r.to),['M8','M6','M4','M2','M1','M3','M5']);
 });
 
 test('consumer unit sits in the clear front-right bay with its top at the underside of the double plates',async()=>{
