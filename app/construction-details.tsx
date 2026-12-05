@@ -10,6 +10,7 @@ import { drawLowerWall } from './pdf/lower-wall';
 import { wallBattenPlan } from './cladding-battens';
 import { CLADDING_ORDER, CLADDING_GOODS, CLADDING_DELIVERY } from './cladding';
 import { drawWiringWall, drawWiringCeiling, drawWiringBathroom } from './pdf/wiring';
+import { MAIN_DOWNLIGHT as mainLight } from './wiring';
 import { WALL_SERVICES } from './wall-services';
 import { roofEnvelope } from './roof-envelope';
 import { FASCIA, fasciaPlan } from './fascia';
@@ -42,6 +43,7 @@ export default function ConstructionDetails({settings}:{settings:Settings}){
     <section className="diagram-card" aria-label="Wiring diagrams">
       <h2>Electrical and network wiring</h2>
       <p>Internal wall elevations, vaulted ceiling, separate bathroom ceiling, with electrical and network routes and a key on each page. One line per cable. Proposed fitting positions need confirming before first fix.</p>
+      <p>Seven recessed white {mainLight.model} dimmable tilt downlights, set to {mainLight.power} W ({mainLight.lumens} lm each). Centre each row halfway from its finished eaves to the ridge and tilt the {mainLight.beam}° beam to point straight down on the 25° roof. Cut-outs are {mainLight.cutout} mm. Use a consistent colour setting across the main group.</p>
       <p>S-NET is a single white 13 A switched socket inside the recessed compartment behind the plasterboard access door. Feed it from ring-connected S1 with one unfused 2.5 mm² T&amp;E spur. Mount it on an internal side in its own enclosed back box; the socket symbol is projected at 1560 mm FFL. Keep mains terminals enclosed and segregated from data cabling.</p>
       <p>Bathroom lights B1 and B2 are LED ceiling fixtures, centred across the 800 mm finished width (400 mm from each long wall), with centres 375 mm and 1125 mm along the 1500 mm finished length. Both are on the existing lighting circuit and switch together from pull-cord SW-B. Loop 1.5 mm² T&amp;E from B1 to B2, with the mains inputs connected in parallel.</p>
       <p>Bathroom fan BF: Xpelair Contour C4TSR with solid square cover, mounted on the right external wall above the toilet at 1950 mm FFL. B-F is an accessible double-pole switched fused connection unit with a 3 A fuse, upstream of BOTH bathroom lights and the fan. Its load side supplies the fan permanent live/neutral and pullcord SW-B; SW-B supplies both lights and the fan trigger from that same fused feed. Switching B-F OFF disconnects both lights and the fan, including the trigger. Leave B-F ON normally and use SW-B for daily control. Use high speed (21 L/s), 30-minute overrun and a 100 mm sleeve terminating outside the cladding.</p>

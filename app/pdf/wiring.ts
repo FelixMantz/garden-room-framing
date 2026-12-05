@@ -2,7 +2,7 @@ import { buildModel, type Settings, type WallId } from '../framing';
 import { rafterDimensions } from '../rafter-dimensions';
 import { bathroomModel } from '../bathroom';
 import { roofModel } from '../roof';
-import { wiringWall, ceilingLighting, bathroomWiring, rafterDrillingAssessment, WIRING, BATHROOM_FAN, type Run } from '../wiring';
+import { wiringWall, ceilingLighting, bathroomWiring, rafterDrillingAssessment, WIRING, BATHROOM_FAN, MAIN_DOWNLIGHT, type Run } from '../wiring';
 import { canvas, wrapText } from './layout';
 type C=ReturnType<typeof canvas>;
 const footer=(c:C,p:number,t:number)=>c.text(`Garden room framing set | wiring proposal | page ${p} of ${t}`,148.5,205,6.4,false,'center');
@@ -120,9 +120,12 @@ export function drawWiringCeiling(s:Settings,p:number,t:number,c=canvas()){
   else if(q.wall==='rear')c.text(label,X(xx),Y(0)+4,5.3,true,'center');
   else c.text(label,X(0)+2,Y(yy)-1.5,5.3,true);
  }
- key(c,['RD-RE = ring door bypass in roof','LC-SW0 = lighting feed to switch bank','SW1/SW2/SW3 = main/feature/outside','M1-M8 = parallel main-light loop','T3 > T2 > T1 > G1; T3 > G2 branch','X1A/B > X2 = lantern loop','AC-AD = AC; heater stays in wall channel','N1A-N1B = AP; N3A-N3B = socket','N4A = future front-right camera','SP-SM = permanent smoke feed','Solid = mains; dashed = network','Bathroom ceiling wiring: separate page'],166);
+ key(c,['RD-RE = ring door bypass in roof','LC-SW0 = lighting feed to switch bank','SW1/SW2/SW3 = main/feature/outside','M1-M6 + M8 = seven parallel main lights','T3 > T2 > T1 > G1; T3 > G2 branch','X1A/B > X2 = lantern loop','AC-AD = AC; heater stays in wall channel','N1A-N1B = AP; N3A-N3B = socket','N4A = future front-right camera','SP-SM = permanent smoke feed','Solid = mains; dashed = network','Bathroom ceiling wiring: separate page'],166);
  c.text('SW-M: one CU feed IN; three direct feeds OUT to main / feature / outside. Lights connect in parallel.',12,28,6.8);
  cableNotes(c,new Set(['ring','light','aircon']),33);
+ const m=MAIN_DOWNLIGHT;
+ c.text(`Main lights: 7 x ${m.model}, white, ${m.power}W, ${m.lumens}lm each, ${m.beam}-degree beam, ${m.cutout}mm cut-out. Aim vertically down.`,12,55,6.8,true);
+ c.text(`Rows halfway from finished eaves to ridge, ${lighting.eavesOffset.toFixed(0)}mm horizontally from each finished long wall. Centre in rafter bays.`,12,59,6.5);
  const a=rafterDrillingAssessment(s);
  c.text(`RAFTER DRILLING: ${a.depth} x ${s.studFace} C24. No prescriptive permitted bore zone; LABC requires calculations for rafter holes.`,12,185,6.7,true);
  c.text('Do not apply floor-joist drilling rules. No rafter holes are authorised by this plan; keep clear of birdsmouths, ridge and tie fixings.',12,189,6.5);

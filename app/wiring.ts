@@ -20,6 +20,7 @@ export function leftGableFeature(s:Settings){
  const cfg=configForWall(s,'left'),base=cfg.wallHeight+cfg.frameBase-cfg.ffl;
  return {id:'G1',x:cfg.width/2,z:Math.round(base+(cfg.ridgeBottom-cfg.wallHeight)/3)};
 }
+export const MAIN_DOWNLIGHT = {model:'Bright Source 231578',power:8,lumens:960,beam:60,tilt:25,cutout:76} as const;
 export const MAIN_LIGHT_GROUPS=['main room','feature','external'] as const;
 export function networkSwitch(s:Settings){return {x:consumerUnit(s).x,z:WIRING.network};}
 export type Point={id:string,x:number,z:number,kind:string};
@@ -86,17 +87,22 @@ function baseWiringWall(s:Settings,id:WallId){
 
 /** Cable topology: one switched radial per group, with fittings connected in parallel at each loop point. */
 function baseCeilingLighting(s:Settings){
- const roof=roofModel(s),bath=bathroomModel(s);
- const bx=bath.leftOuter-bath.dx,by=bath.frontOuter-bath.dy;
+ const roof=roofModel(s);
  const candidates=roof.rafters.slice(1).map((v,i)=>(roof.rafters[i]+v)/2-s.studDepth).filter(x=>x>100&&x<s.internalLength-100);
+ const lining=BATHROOM.lining;
+ const eavesOffset=(s.internalDepth-2*lining)/4;
+ const rearRow=lining+eavesOffset;
+ const frontRow=s.internalDepth-rearRow;
  const main:{id:string,point:number[]}[]=[];
  [600,1800,3000,4200].forEach((target,i)=>{
   const x=candidates.reduce((a,v)=>Math.abs(v-target)<Math.abs(a-target)?v:a,candidates[0]);
-  main.push({id:`M${i*2+1}`,point:[x,x>bx?by+250:750]},{id:`M${i*2+2}`,point:[x,s.internalDepth-750]});
+  // Keep the rear-right bay for the separate bathroom and storage enclosure.
+  if(i<3)main.push({id:`M${i*2+1}`,point:[x,rearRow]});
+  main.push({id:`M${i*2+2}`,point:[x,frontRow]});
  });
  const feature=roof.ties.map((x,i)=>({id:`T${i+1}`,point:[x-s.studDepth,s.internalDepth-220]}));
- const mainOrder=['M8','M6','M4','M2','M1','M3','M5','M7'];
- return {main,feature,mainOrder,featureOrder:[...feature].reverse().map(p=>p.id).concat('G1')};
+ const mainOrder=['M8','M6','M4','M2','M1','M3','M5'];
+ return {main,feature,mainOrder,eavesOffset,featureOrder:[...feature].reverse().map(p=>p.id).concat('G1')};
 }
 
 export type FramingPort={id:string,wall:WallId,x:number,z:number,type:Run['type'],path:number[][],plan:number[],group:string};
