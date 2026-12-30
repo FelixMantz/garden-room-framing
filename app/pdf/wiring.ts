@@ -33,7 +33,7 @@ function cableNotes(c:C,types:Set<string>,y=33){
  notes.push('Basis: 35C; wall cables against plasterboard (method 102), clear of PIR; ring + heater: max 2 grouped loaded circuits; keep lighting lightly loaded.');
  notes.push('mm2 = line/neutral area, not diameter. CPC: 1.5=1; 2.5/4=1.5; 10=4mm2. No long insulation burial.');
  notes.push('Approx. flat W x H (mm): 1.5=8.6x4.7; 2.5=9.9x5.3; 4=11.4x6.1; 10=16.8x8.4. Exterior tails: suitable flex, not exposed T&E.');
- notes.push('Thermal sizing only: 55m submain at 50A exceeds 3% lighting voltage drop before final circuits; see master-spec calculation.');
+ notes.push('Retain buried 16mm2 3-core SWA. At the assumed 55m and provisional 50A, submain drop alone exceeds 3% for lighting.');
  notes.forEach((v,i)=>c.text(v,12,y+i*3,6));
 }
 export function drawWiringWall(s:Settings,id:WallId,p:number,t:number,c=canvas()){
@@ -88,7 +88,7 @@ export function drawWiringWall(s:Settings,id:WallId,p:number,t:number,c=canvas()
 function plan(c:C,s:Settings,title:string){
  const r=roofModel(s),sc=.030,x=(297-s.internalLength*.030)/2,y=63,X=(v:number)=>x+v*sc,Y=(v:number)=>y+v*sc;
  c.text(title,12,12,14,true);
- c.text('Reflected ceiling plan - viewed looking UP. Front at bottom; right gable at right. Cable routes inside the building.',12,21,7);
+ c.text('Reflected ceiling plan - viewed looking UP. Front at bottom; right gable at right. 12.5mm plasterboard fixed directly to rafters. No separate roof service void.',12,21,7);
  c.rect(x,y,s.internalLength*sc,s.internalDepth*sc,undefined,undefined,.4);
  for(const rr of r.rafters){const xx=rr-s.studDepth;if(xx>0&&xx<s.internalLength)c.rect(X(xx-s.studFace/2),Y(0),s.studFace*sc,s.internalDepth*sc,undefined,undefined,.08);}
  c.line(X(0),Y(s.internalDepth/2),X(s.internalLength),Y(s.internalDepth/2),undefined,.15,[1,1]);

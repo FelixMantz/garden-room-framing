@@ -15,7 +15,7 @@ import { bathroomModel } from "./bathroom";
 import { adjustmentFields } from "./specification";
 import {drawRoofEnvelope,drawRoofEnvelopeCuts,drawRoofEnvelopeDetails,drawRoofBattens} from './pdf/roof-envelope';
 import CladdingPage from "./cladding-page";
-const completedWork = ['Slab', 'Dwarf wall', 'Timber framing', 'Wall and roof OSB', 'Roof insulation', 'Roof battens', 'Roof tiles', 'Building wrap'] as const;
+const completedWork = ['Slab', 'Dwarf wall', 'Timber framing', 'Wall and roof OSB', 'Roof insulation', 'Roof battens', 'Roof tiles', 'Building wrap', 'SWA laid and buried'] as const;
 
 export default function FramingDesigner(){
  const [settings,setSettings]=useState<Settings>(defaultSettings);

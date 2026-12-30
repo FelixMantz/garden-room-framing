@@ -42,6 +42,8 @@ export default function ConstructionDetails({settings}:{settings:Settings}){
     </section>
     <section className="diagram-card" aria-label="Wiring diagrams">
       <h2>Electrical and network wiring</h2>
+      <p><strong>Installed supply cable.</strong> The 16 mm² three-core SWA is laid and buried in the services trench. Retain the cable and its route. The design assumes approximately 55 m. The proposed 50 A rating depends on the electrician’s checks of maximum demand, voltage drop and fault protection.</p>
+      <p><strong>Vaulted roof.</strong> Fix 12.5 mm plasterboard directly to the rafters with no separate roof service void. The routes shown are schematic. Rafter crossings require structural checks before drilling.</p>
       <p>Internal wall elevations, vaulted ceiling, separate bathroom ceiling, with electrical and network routes and a key on each page. One line per cable. Proposed fitting positions need confirming before first fix.</p>
       <p>Seven recessed white {mainLight.model} dimmable tilt downlights, set to {mainLight.power} W ({mainLight.lumens} lm each). Centre each row halfway from its finished eaves to the ridge and tilt the {mainLight.beam}° beam to point straight down on the 25° roof. Cut-outs are {mainLight.cutout} mm. Use a consistent colour setting across the main group.</p>
       <p>S-NET is a single white 13 A switched socket inside the recessed compartment behind the plasterboard access door. Feed it from ring-connected S1 with one unfused 2.5 mm² T&amp;E spur. Mount it on an internal side in its own enclosed back box; the socket symbol is projected at 1560 mm FFL. Keep mains terminals enclosed and segregated from data cabling.</p>
