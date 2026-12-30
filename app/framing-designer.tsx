@@ -15,6 +15,8 @@ import { bathroomModel } from "./bathroom";
 import { adjustmentFields } from "./specification";
 import {drawRoofEnvelope,drawRoofEnvelopeCuts,drawRoofEnvelopeDetails,drawRoofBattens} from './pdf/roof-envelope';
 import CladdingPage from "./cladding-page";
+const completedWork = ['Slab', 'Dwarf wall', 'Timber framing', 'Wall and roof OSB', 'Roof insulation', 'Roof battens', 'Roof tiles', 'Building wrap', 'SWA laid and buried'] as const;
+
 export default function FramingDesigner(){
  const [settings,setSettings]=useState<Settings>(defaultSettings);
  const [active,setActive]=useState<WallId>("front");
@@ -40,6 +42,10 @@ export default function FramingDesigner(){
  }
  return <main className="designer-shell">
  <header className="app-header"><div><p className="eyebrow">Garden room framing set</p><h1>Garden room drawings</h1></div><div className="header-actions">{PDF_PARTS.map(part=><div className="pdf-part" key={part.id}><strong>{part.label}</strong><div className="header-actions"><a className="primary-button" href={`${import.meta.env.BASE_URL}${part.filename}`} target="_blank" rel="noreferrer">Open PDF</a><a className="download-button" href={`${import.meta.env.BASE_URL}${part.filename}`} download>Download PDF</a></div></div>)}</div></header>
+ <section className="build-progress" aria-labelledby="completed-work">
+  <h2 id="completed-work">Completed</h2>
+  <ul>{completedWork.map(item=><li key={item}><span aria-hidden="true">✓</span> {item}</li>)}</ul>
+ </section>
  <details className="advanced"><summary>Advanced adjustments</summary><p>Overhangs are horizontal from outside wall framing to outside fascia faces, including 22 mm fascia thickness. Both PDFs use the default specification. Export either adjusted part below after changing the roof settings.</p><div className="advanced-grid">{adjustmentFields.map(([key,label,min,max,step])=><label className="field" key={key}><span>{label}</span><input type="number" min={min} max={max} step={step} value={Number.isFinite(settings[key])?settings[key]:''} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}</div><div className="header-actions"><button onClick={()=>setSettings(defaultSettings())}>Reset defaults</button>{PDF_PARTS.map(part=><div className="pdf-part" key={part.id}><strong>{part.label}</strong><div className="header-actions">{['inline','download'].map(output=><button key={output} onClick={()=>exportAdjustedPdf(part.id,output==='download')} disabled={errors.length>0}>{output==='inline'?'Open adjusted PDF':'Download adjusted PDF'}</button>)}</div></div>)}</div><p>Wall dimensions, openings, California corners, two top plates, floor layers and stud grids are fixed in the garden-room specification.</p></details>
  {errors.length>0&&<div className="error-banner" role="alert">{errors.join(' ')}</div>}
  {errors.length===0&&tieClearance.projection>.01&&<p className="clearance-note" role="status"><strong>Tie-end chamfers:</strong> chamfer both top corners at {settings.roofPitch}°, removing {tieClearance.projection.toFixed(1)} mm vertically over {tieClearance.run.toFixed(1)} mm horizontally. Finished end depth: {tieClearance.remainingDepth.toFixed(1)} mm. Keep the underside flat. See the roof section for the cutting detail.</p>}
